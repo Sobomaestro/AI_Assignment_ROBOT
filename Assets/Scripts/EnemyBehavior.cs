@@ -5,6 +5,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using System.Linq;
 using System;
+using UnityEngine.Rendering;
 
 public enum EnemyState
 {
@@ -116,14 +117,65 @@ public class EnemyBehavior : MonoBehaviour
         return path;
     }
 
-    static List<Vector2Int> Dijkstra(List<List<List<Vector2Int>>> adjacent, int source)
+    List<Vector2Int> Dijkstra(Vector3 Lick)
     {
-        int V = adjacent.Count;
-        PriorityQueue pq = new PriorityQueue();
-        List<float> distance = Enumerable.Repeat(float.MaxValue, V).ToList();
+        PriorityQueue unvisited = new PriorityQueue();
+        Dictionary<Vector2Int, Vector2Int> mapBoi = new Dictionary<Vector2Int, Vector2Int>();
+        List<Vector2Int> visited = new List<Vector2Int>();
+        List<Vector2Int> path = new List<Vector2Int>();
+        float[] distances = new float[5000];
+        Vector2Int goAL = controller.GetPosition(Lick);
+        Vector2Int sTart;
+        recentPos = player.transform.position;
+        
+        sTart = controller.GetPosition(transform.position);
+        goAL = controller.GetPosition(player.transform.position);
+        unvisited.Push(sTart, 0);
+        Vector2Int current = sTart;
+        while(unvisited.Count > 0)
+        {
+            current = unvisited.Pop();
+            foreach (Vector2Int neighbor in controller.GetNeighbors(current))
+            {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(current, neighbor)) continue;
+                
+                unvisited.Push(neighbor, float.MaxValue);
+                visited.Add(neighbor);
+            }
 
-        distance[source] = 0;
-        pq.Push(Transform.position.Vector2Int (0, source), 0);
+            for (int i = unvisited.Count - 1; i >= 0; i--)
+            {
+                float distance = unvisited.PeekDistance();
+                Vector2Int neighbor = unvisited.Pop();
+                if (Vector2Int.Distance(current, neighbor) > distance)
+                {
+                    continue;
+                }
+            }
+            
+            foreach (Vector2Int neighbor in controller.GetNeighbors(current))
+            {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(current, neighbor)) continue;
+                visited.Add(neighbor);
+                mapBoi[neighbor] = current;
+                float distance = Vector2Int.Distance(current, neighbor);
+                unvisited.Push(neighbor, distance);
+            }
+            
+        }
+
+        if (!visited.Contains(goAL)) return path;
+
+        Vector2Int bigPathPosBoi = goAL;
+        while (bigPathPosBoi != sTart)
+        {
+            path.Add(bigPathPosBoi);
+            bigPathPosBoi = mapBoi[bigPathPosBoi];
+        }
+        path.Reverse();
+        return path;
     }
     
 

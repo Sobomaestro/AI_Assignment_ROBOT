@@ -4,6 +4,17 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
+
+public enum GridType
+{
+    Road = 10,
+    Grass = 13,
+    DirtRoad = 11,
+    Pavement = 12,
+    SideWalk = 9
+}
+
+
 [Serializable]
 public class GridTile
 {
@@ -25,6 +36,8 @@ public class MapGrid : MonoBehaviour
     [SerializeField] int CellSize;
     public float GetCellSize => CellSize;
     Dictionary<Vector2Int, GridTile> tiles = new();
+    
+    
 
     public Dictionary<Vector2Int, GridTile> GetTiles()
     {
@@ -49,7 +62,7 @@ public class MapGrid : MonoBehaviour
                 Mathf.FloorToInt(t.transform.position.z));
 
             Vector3 dividedPosition = t.position / CellSize;
-
+            
             tiles.Add(new Vector2Int((int)dividedPosition.x, (int)dividedPosition.z), new GridTile(t.gameObject));
         }
     }
