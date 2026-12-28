@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NUnit.Framework;
 using UnityEngine;
 
 // LEGACY CODE,
@@ -47,6 +48,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         }
         transform.position = CurrentWorldPosition;
     }
+  
     public void UpdateController()
     {
         if (shootBuffer.Count > 0)
@@ -146,7 +148,6 @@ public class EnemyController : MonoBehaviour, IDamageable
     public List<Vector2Int> GetNeighbors(Vector2Int pos)
     {
         var result = new List<Vector2Int>();
-
         foreach (Vector2Int dir in Directions)
         {
             Vector2Int next = pos + dir;
@@ -157,7 +158,6 @@ public class EnemyController : MonoBehaviour, IDamageable
                 (!map.ContainsKey(pos + new Vector2Int(dir.x, 0)) ||
                  !map.ContainsKey(pos + new Vector2Int(0, dir.y))))
                 continue;
-
             result.Add(next);
         }
         return result;
